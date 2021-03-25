@@ -1,0 +1,310 @@
+const Discord = require('discord.js');
+const client = new Discord.Client();
+const işaret = require('./işaret.json');
+const hedefimiz = require('./hedef.json');
+const { Client, MessageEmbed } = require('discord.js');
+
+var prefix = işaret.prefix
+var hedef = hedefimiz.hedef
+
+client.on('ready', () => {
+  console.log(`Logged in as ${client.user.tag}!`);
+  client.user.setActivity('Martılarla uçuyor', { type: 'PLAYING' })
+  .then(presence => console.log(`Durum --> ${presence.activities[0].name} oldu.`))
+  .catch(console.error);
+});
+
+client.on("guildMemberAdd", member => {
+  try {
+  let role = member.guild.roles.cache.find(role => role.name === 'Üye')
+  member.roles.add(role);
+} catch(e) {
+  console.log(e)
+}
+});
+
+client.on("message", message => {
+  if (message.content.startsWith('rolver')) {
+    if (!message.member.hasPermission('ADMINISTRATOR')) return message.channel.send('Bunu yapamazsın')
+    let role = message.mentions.roles.first();
+    let member = message.mentions.members.first();
+    member.roles.add(role)
+    message.reply('Rol verildi');
+  }
+});
+
+client.on("message", message => {
+  if (message.content.startsWith('rolal')) {
+    if (!message.member.hasPermission('ADMINISTRATOR')) return message.channel.send('Bunu yapamazsın')
+    let role = message.mentions.roles.first();
+    let member = message.mentions.members.first();
+    member.roles.remove(role)
+    message.reply('Rol alındı');
+  }
+});
+
+client.on('message', message => {
+  if (!message.guild) return;
+  if (message.content.startsWith('!kick')) {
+    if (!message.member.hasPermission('ADMINISTRATOR')) return message.channel.send('Bunu yapamazsın')
+    const user = message.mentions.users.first();
+    if (user) {
+      const member = message.guild.member(user);
+      if (member) {
+        member
+          .kick()
+          .then(() => {
+          const log = message.guild.channels.cache.find(channel => channel.name === 'log-kanalı')
+           log.send(`${user.tag} kişisi kicklenmiştir`);
+          })
+          .catch(err => {
+            message.reply('Bunu yapamam.');
+            console.error(err);
+          });
+      } else {
+        message.reply("Bahsettiğin kişi bizim sunucuda bulunmuyor");
+      }
+    } else {
+      message.reply("Atılacak kişiyi yazmadın");
+    }
+  }
+});
+
+client.on('message', message => {
+  if (!message.guild) return;
+if (message.content.startsWith('!ban')) {
+    if (!message.member.hasPermission('ADMINISTRATOR')) return message.channel.send('Bunu yapamazsın')
+    const user = message.mentions.users.first();
+    if (user) {
+      const member = message.guild.member(user);
+      if (member) {
+        member
+          .ban()
+          .then(() => {
+          const log = message.guild.channels.cache.find(channel => channel.name === 'log-kanalı')
+           log.send(`${user.tag} kişisi banlanmıştır.`);
+          })
+          .catch(err => {
+            message.reply('Bunu yapamam.');
+            console.error(err);
+          });
+      } else {
+        message.reply("Bahsettiğin kişi bizim sunucuda bulunmuyor");
+      }
+    } else {
+      message.reply("Yasaklanacak kişiyi yazmadın.");
+    }
+  }
+});
+
+client.on('guildMemberAdd', member => {
+  const girişçıkış = member.guild.channels.cache.find(channel => channel.name === 'sayaç');
+  girişçıkış.send(`${member} Sunucumuza katıldı. Üye sayımız ${member.guild.memberCount}, Üye hedefimiz ${hedef}`);
+});
+
+client.on('message', message =>{
+  if (message.content.startsWith('oylama')) {
+    const args = message.content.split(' ').slice(1)
+    const botmesajı = args.join(" ")
+    if (!message.member.hasPermission('ADMINISTRATOR')) return message.reply('Oylama yapmak için Yönetici rolüne sahip olmalısın.');
+    if (!botmesajı) return message.reply('Oylamanın ne olacağını yazmadınız.');
+    message.delete(message.author)
+    const embed = new MessageEmbed()
+      .setTitle('Oylama')
+      .setDescription(botmesajı)
+      .setFooter('Martı Botu')
+      message.channel.send({ embed: embed }).then ( embedMessage => {
+        embedMessage.react("✔️")
+        embedMessage.react("❌");
+     })
+   }
+ })
+
+client.on('message', message => {
+  if (message.content.startsWith('duyur')) {
+    const kanal = message.mentions.channels.first();
+    const args = message.content.split(' ').slice(2)
+    const botmesajı = args.join(" ")
+    if (!message.member.hasPermission('ADMINISTRATOR')) return message.reply('**Bot çalışıyormu**');
+    if (!botmesajı) return message.reply('Duyurnun ne olacağını yazmadınız.');
+    if (!kanal) return message.reply('Kanalı Tanımlamadınız.');
+    message.delete(message.author)
+    kanal.send(botmesajı);
+  }
+})
+
+client.on('guildMemberRemove', member => {
+  const girişçıkış = member.guild.channels.cache.find(channel => channel.name === 'sayaç');
+  girişçıkış.send(`${member} Sunucumuzdan ayrıldı. Üye sayımız ${member.guild.memberCount}, Üye hedefimiz ${hedef}`);
+});
+
+client.on('guildMemberAdd', member => {
+  const girişçıkış = member.setNickname(`🕊 ${member.user.username}`);
+});
+
+client.on('guildMemberAdd', member => {
+  const girişçıkış = member.guild.channels.cache.find(channel => channel.name === 'gelen-giden');
+  girişçıkış.send(`Aramıza hoşgeldin, ${member}`);
+  member.send(`${member} Sunucumuza hoşgeldin.Burada boş yapıp eğlenebilirsin`);
+});
+
+client.on('guildMemberRemove', member => {
+  const girişçıkış = member.guild.channels.cache.find(channel => channel.name === 'gelen-giden');
+  girişçıkış.send(`${member} Sunucumuzdan ayrıldı`);
+});
+
+client.on('message', msg => {
+  if (msg.content.toLowerCase() === 'sa') {
+    msg.reply('As hg efenim.');
+  }
+});
+
+client.on('message', message => {
+  if (message.content.toLowerCase() === 'ege vs arda') {
+    var Maç1 = [
+      'Arda',
+      'Ege'
+    ];
+    var Maç2 = [
+      'Ege',
+      'Arda'
+    ];
+    var maç1galip = Math.floor(Math.random()*Maç1.length);
+    var maç2galip = Math.floor(Math.random()*Maç2.length);
+    const embed = new MessageEmbed()
+    .setTitle('Şampiyonlar Ligi')
+    .addField('1. Maç Sonucu ', `${Maç1[maç1galip]}`)
+    .addField('2. Maç Sonucu ', `${Maç2[maç2galip]}`);
+    message.channel.send(embed);
+  }
+})
+
+client.on('message', message => {
+  if (message.content.toLowerCase() === 'arda vs ege') {
+    var Maç1 = [
+      'Ege',
+      'Arda'
+    ];
+    var Maç2 = [
+      'Arda',
+      'Ege'
+    ];
+    var maç1galip = Math.floor(Math.random()*Maç1.length);
+    var maç2galip = Math.floor(Math.random()*Maç2.length);
+    const embed = new MessageEmbed()
+    .setTitle('Şampiyonlar Ligi')
+    .addField('1. Maç Sonucu ', `${Maç1[maç1galip]}`)
+    .addField('2. Maç Sonucu ', `${Maç2[maç2galip]}`);
+    message.channel.send(embed);
+  }
+})
+
+client.on('message', msg => {
+  if (msg.content.toLowerCase() === 'selam') {
+    msg.reply('Selam Merhaba');
+  }
+});
+
+client.on('message', msg => {
+  if (msg.content.toLowerCase() === 'martı') {
+    msg.channel.send(':dove:');
+  }
+});
+
+client.on('message', msg => {
+  if (msg.content.toLowerCase() === 'melih') {
+    msg.channel.send(':dove:');
+  }
+});
+
+client.on('message', msg => {
+  if (msg.content.toLowerCase() === 'melih bağ') {
+    const kanal = new MessageEmbed()
+
+    .setTitle('Melih Bağ')
+    .setDescription('Kanalına abone olun')
+    .setAuthor('Martıların efendisi')
+    .setColor("RED")
+    .setThumbnail('https://cdn.discordapp.com/attachments/796654677843902474/816341160087388189/PicsArt_03-02-07.07.42.jpg')
+    .addField(':dove: Yorum yazın!', 'Videoyu beğenerek martı spora destek olabilirsiniz.');
+    msg.channel.send(kanal);
+  }
+});
+
+client.on('message', msg => {
+  if (msg.content.toLowerCase() === prefix + 'bruh') {
+    msg.channel.send('https://tenor.com/view/kermit-kermit-the-frog-bruh-smiling-drive-gif-15005835');
+  }
+});
+
+client.on('message', async message => {
+  if (message.content.startsWith('!play')) {
+    const args = message.content.split(' ').slice(1)
+    const botmesajı = args.join(" ")
+    if (!botmesajı) return message.reply('URL koymadınız !')
+    if (message.member.voice.channel) {
+      const connection = await message.member.voice.channel.join();
+      const ytdl = require('ytdl-core');
+      connection.play(ytdl(`${botmesajı}`, { filter: 'audioonly' }))
+    } else {
+message.reply('Bir sesli kanala katıl.');
+    }
+  }
+})
+
+client.on('message', msg => {
+  if (msg.content.toLowerCase() === 'ananı sikim') {
+    msg.delete()
+  }
+});
+
+client.on('message', msg => {
+  if (msg.content.toLowerCase() === 'ananı sikiyim') {
+    msg.delete()
+  }
+});
+
+client.on('message', msg => {
+  if (msg.content.toLowerCase() === 'ananı skm') {
+    msg.delete()
+  }
+});
+
+client.on('message', msg => {
+  if (msg.content.toLowerCase() === 'am') {
+    msg.delete()
+  }
+});
+
+client.on('message', msg => {
+  if (msg.content.toLowerCase() === 'amcık') {
+    msg.delete()
+  }
+});
+
+client.on('message', msg => {
+  if (msg.content.toLowerCase() === 'ana skrt') {
+    msg.delete()
+  }
+});
+
+client.on('message', msg => {
+  if (msg.content.toLowerCase() === 'oç') {
+    msg.delete()
+  }
+});
+
+client.on('message', msg => {
+  if (msg.content.toLowerCase() === 'oc') {
+    msg.delete()
+  }
+});
+
+client.on('message', msg => {
+  if (msg.content.toLowerCase() === 'çok komik') {
+    msg.react('😂')
+    msg.reply('Bence de komik');
+  }
+});
+
+client.login('NzczNTY5NTgzMTEzNjk5MzQ4.X6LI0A.aqX8-83wf1g5d928uy2fFKcdSAE');
