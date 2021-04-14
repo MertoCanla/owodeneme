@@ -58,7 +58,7 @@ client.on('guildCreate', async guild => {
   .addField('Sunucu Sahibi:', guild.owner)
   .setThumbnail(guild.iconURL)
   guild.owner.send(embed1)
-  const channel = client.channels.cache.find(ch => ch.id === '823242805497430026')
+  const channel = client.channels.cache.find(ch => ch.id === '831934928068542485')
   channel.send(embed2)
 })
 
@@ -73,18 +73,9 @@ client.on('guildDelete', async guild => {
   .addField('Sunucu Sahibi:', guild.owner)
   .setThumbnail(guild.iconURL)
   guild.owner.send(embed1)
-  const channel = client.channels.cache.find(ch => ch.id === '823242805497430026')
+  const channel = client.channels.cache.find(ch => ch.id === '831934928068542485')
   channel.send(embed2)
 })
-
-client.on("guildMemberAdd", member => {
-  try {
-  let role = member.guild.roles.cache.find(role => role.name === 'Üye')
-  member.roles.add(role);
-} catch(e) {
-  console.log(e)
-}
-});
 
 client.on("message", message => {
   if (message.content.startsWith('rolver')) {
@@ -107,7 +98,7 @@ client.on("message", message => {
 });
 
 client.on('guildMemberAdd', member => {
-  const girişçıkış = member.guild.channels.cache.find(channel => channel.name === 'sayaç');
+  const girişçıkış = member.guild.channels.cache.find(channel => channel.name === 'gelen-giden');
   girişçıkış.send(`${member} Sunucumuza katıldı. Üye sayımız ${member.guild.memberCount}, Üye hedefimiz ${hedef.hedef}`);
 });
 
@@ -143,23 +134,8 @@ client.on('message', message => {
 })
 
 client.on('guildMemberRemove', member => {
-  const girişçıkış = member.guild.channels.cache.find(channel => channel.name === 'sayaç');
+  const girişçıkış = member.guild.channels.cache.find(channel => channel.name === 'gelen-giden');
   girişçıkış.send(`${member} Sunucumuzdan ayrıldı. Üye sayımız ${member.guild.memberCount}, Üye hedef ${hedef.hedef}`);
-});
-
-client.on('guildMemberAdd', member => {
-  const girişçıkış = member.setNickname(`🕊 ${member.user.username}`);
-});
-
-client.on('guildMemberAdd', member => {
-  const girişçıkış = member.guild.channels.cache.find(channel => channel.name === 'gelen-giden');
-  girişçıkış.send(`Aramıza hoşgeldin, ${member}`);
-  member.send(`${member} Sunucumuza hoşgeldin.Burada boş yapıp eğlenebilirsin`);
-});
-
-client.on('guildMemberRemove', member => {
-  const girişçıkış = member.guild.channels.cache.find(channel => channel.name === 'gelen-giden');
-  girişçıkış.send(`${member} Sunucumuzdan ayrıldı`);
 });
 
 client.on('message', msg => {
@@ -217,12 +193,6 @@ client.on('message', msg => {
 client.on('message', msg => {
   if (msg.content.toLowerCase() === 'martı') {
     msg.channel.send(':dove:');
-  }
-});
-
-client.on('message', msg => {
-  if (msg.content.toLowerCase() === '<@816630396870852639>') {
-    msg.channel.send('https://media.discordapp.net/attachments/814125104099360795/818925212615573554/images_37.jpeg');
   }
 });
 
